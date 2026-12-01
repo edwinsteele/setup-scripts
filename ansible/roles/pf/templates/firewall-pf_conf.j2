@@ -44,7 +44,6 @@ pass out on $int_if to $int_if:network modulate state
 # statefully.
 pass out on $ext_if proto { tcp udp icmp } all modulate state
 
-pass in on $ext_if proto tcp to ($ext_if) port ssh modulate state
 pass in on $ext_if inet proto icmp icmp-type $icmp_types
 
 # NAT outbound packets

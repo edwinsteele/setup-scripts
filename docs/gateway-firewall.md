@@ -1,0 +1,56 @@
+# Gateway firewall and Tailscale
+
+## Deploying a PF change
+
+Confirm a fresh SSH login to `192.168.20.254` from the LAN before applying the
+gateway rules. Use the LAN inventory entry and limit the run to the PF role.
+
+```sh
+cd ansible
+ansible-playbook -u root -i inventory.yml site.yml --tags pf --limit 192.168.20.254
+```
+
+The role checks the rendered candidate with `pfctl -n` before installing it.
+After a reload, inspect `doas pfctl -sr`, confirm the absence of a WAN SSH
+allow rule, and verify a fresh LAN SSH login. Keep the working admin session
+open through the checks. A rule reload can leave existing states active.
+
+## Diagnosing relayed connections
+
+The Mac Studio uses IPv4 through PF and ISP CGNAT. To isolate the two NAT
+layers, capture IPv4 STUN requests on the gateway's LAN and WAN interfaces
+in two terminals. Substitute the Studio's current LAN address if its lease
+has changed.
+
+```sh
+doas tcpdump -ni igc1 'ip and udp and src host 192.168.20.152 and dst port 3478'
+doas tcpdump -ni igc0 'ip and udp and dst port 3478'
+```
+
+Run `tailscale netcheck` on the Studio. Pair the LAN and WAN packets by
+destination and timing. Compare requests that use a single LAN source port
+and go to different STUN destinations.
+
+- If the WAN source port varies by destination, PF contributes to the
+  problem. Reserve an address for the Studio outside the DHCP pool and
+  confirm the client UDP source port before testing a scoped `static-port`
+  rule. Use mutually exclusive match conditions for that rule and the
+  general NAT rule.
+- If the WAN source port stays consistent and `netcheck` still reports
+  `MappingVariesByDestIP: true`, the variation occurs upstream. Check for
+  native IPv6 prefix delegation or a CGNAT opt-out with the ISP. A reachable
+  Tailscale peer relay is another option if the link stays relayed.
+
+After any NAT change, repeat the checks with fresh UDP states and use
+`tailscale ping <studio-tailnet-name>` from the Air on 5G. Judge the result
+by the final direct or relayed path and by Screen Sharing responsiveness.
+Keep the PF state table and the Studio's Tailscale session active while they
+provide remote access.
+
+## Native IPv6
+
+Confirm ISP prefix delegation ahead of enabling IPv6 forwarding or LAN
+router advertisements. Keep PF default-deny for unsolicited WAN traffic,
+scope IPv4 NAT to `inet`, and verify the rules required for DHCPv6, router
+and neighbor discovery, and ICMPv6 errors such as Packet Too Big. Test WAN
+filtering and LAN connectivity before relying on IPv6 for Tailscale.
