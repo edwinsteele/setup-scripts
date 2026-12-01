@@ -17,13 +17,21 @@ open through the checks. A rule reload can leave existing states active.
 
 ## Diagnosing relayed connections
 
+On 2 December 2026, two Mac Studio tests reported
+`MappingVariesByDestIP: true`. Simultaneous LAN and WAN captures showed PF
+assigning different WAN source ports to requests from each Studio UDP
+socket. In a separate test from the gateway's WAN address, each of two UDP
+sockets had one consistent public IP and port across six STUN destinations.
+The ISP translated the ports, and its mappings were consistent across those
+destinations. Test Studio-only `static-port` NAT first.
+
 The Mac Studio uses IPv4 through PF and ISP CGNAT. To isolate the two NAT
 layers, capture IPv4 STUN requests on the gateway's LAN and WAN interfaces
-in two terminals. Substitute the Studio's current LAN address if its lease
-has changed.
+in two terminals. Get the Studio's current Ethernet IPv4 address with
+`ipconfig getifaddr en0` before filtering by it.
 
 ```sh
-doas tcpdump -ni igc1 'ip and udp and src host 192.168.20.152 and dst port 3478'
+doas tcpdump -ni igc1 'ip and udp and src host <studio-lan-ip> and dst port 3478'
 doas tcpdump -ni igc0 'ip and udp and dst port 3478'
 ```
 
@@ -48,6 +56,13 @@ Keep the PF state table and the Studio's Tailscale session active while they
 provide remote access.
 
 ## Native IPv6
+
+On 2 December 2026, the OpenBSD 7.8 gateway had WAN autoconfiguration
+enabled, an IPv6 link-local WAN address, no IPv6 default route, and IPv6
+forwarding disabled. PF logged blocked inbound router advertisements on
+`igc0` with the managed-address flag set. The WAN advertisements make a
+gateway-only IPv6 test worth pursuing. LAN prefix delegation still needs
+confirmation.
 
 Confirm ISP prefix delegation ahead of enabling IPv6 forwarding or LAN
 router advertisements. Keep PF default-deny for unsolicited WAN traffic,
