@@ -81,12 +81,22 @@ provide remote access.
 On 2 December 2026, the OpenBSD 7.8 gateway had WAN autoconfiguration
 enabled, an IPv6 link-local WAN address, no IPv6 default route, and IPv6
 forwarding disabled. PF logged blocked inbound router advertisements on
-`igc0` with the managed-address flag set. The WAN advertisements make a
-gateway-only IPv6 test worth pursuing. LAN prefix delegation still needs
-confirmation.
+`igc0` with the managed-address flag set.
 
-Confirm ISP prefix delegation ahead of enabling IPv6 forwarding or LAN
-router advertisements. Keep PF default-deny for unsolicited WAN traffic,
-scope IPv4 NAT to `inet`, and verify the rules required for DHCPv6, router
-and neighbor discovery, and ICMPv6 errors such as Packet Too Big. Test WAN
-filtering and LAN connectivity before relying on IPv6 for Tailscale.
+A gateway-only DHCPv6 test that day requested a /64 and received a /60,
+enough for sixteen /64 networks. A follow-up run with a fresh DHCPv6
+client identity did not obtain another lease. The original prefix still
+routed. Using a temporary address from that prefix on `igc0`, the gateway
+received ICMPv6 replies and completed TCP connections on port 443 to
+both Cloudflare and Google. The probes used two host routes through the
+ISP's link-local router. IPv6 forwarding and LAN router advertisements
+were off throughout. The temporary rules, address, routes and local lease
+files were removed. A fresh LAN SSH login verified the pre-test gateway
+configuration.
+
+Verify consistent lease acquisition and renewal ahead of enabling IPv6
+forwarding or LAN router advertisements. Keep PF default-deny for
+unsolicited WAN traffic, scope IPv4 NAT to `inet`, and verify the rules
+required for DHCPv6, router and neighbor discovery, and ICMPv6 errors
+such as Packet Too Big. Test WAN filtering and LAN connectivity before
+relying on IPv6 for Tailscale.
