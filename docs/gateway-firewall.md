@@ -105,3 +105,27 @@ unsolicited WAN traffic, scope IPv4 NAT to `inet`, and verify the rules
 required for DHCPv6, router and neighbor discovery, and ICMPv6 errors
 such as Packet Too Big. Test WAN filtering and LAN connectivity before
 relying on IPv6 for Tailscale.
+
+## Keeping the LAN on IPv4
+
+With a public WAN IPv4 address, PF can forward a distinct UDP port to
+each Tailscale client and translate outbound traffic from that client's
+listener to the matching public port. A dynamic public address is
+enough. Behind CGNAT, the provider must supply the public address or
+cooperate in forwarding. Read-only PCP ANNOUNCE and NAT-PMP queries on
+2 December 2026 got no reply from the ISP's IPv4 next hop.
+
+For a gateway-only IPv6 approach, OpenBSD 7.8 accepted a syntax-only
+check of a narrow inbound UDP `af-to inet` rule using documentation
+addresses. Viking's Tailscale 1.104.1 supports a daemon configuration
+with `staticEndpoints` to advertise the public IPv6 endpoint while PF
+translates it to Viking's IPv4 UDP listener. Verify packet delivery and
+replies in both directions before relying on that design. Confirm
+support for arbitrary endpoints in the Studio's macOS app before
+choosing a direct pilot there.
+
+A second candidate is a Tailscale Peer Relay on Viking with a translated
+public IPv6 UDP endpoint and a LAN IPv4 endpoint. Test that both the
+Air-to-Viking and Air-to-Studio paths report `peer-relay` before relying
+on it. An externally hosted Peer Relay is also an option with a public
+UDP endpoint.
