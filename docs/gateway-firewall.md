@@ -108,21 +108,30 @@ relying on IPv6 for Tailscale.
 
 ## Keeping the LAN on IPv4
 
-With a public WAN IPv4 address, PF can forward a distinct UDP port to
-each Tailscale client and translate outbound traffic from that client's
-listener to the matching public port. A dynamic public address is
-enough. Behind CGNAT, the provider must supply the public address or
-cooperate in forwarding. Read-only PCP ANNOUNCE and NAT-PMP queries on
-2 December 2026 got no reply from the ISP's IPv4 next hop.
+Edwin confirmed on 2 December 2026 that a dynamic public IPv4 address is
+unavailable. Read-only PCP ANNOUNCE and NAT-PMP queries got no reply
+from the ISP's IPv4 next hop.
 
-For a gateway-only IPv6 approach, OpenBSD 7.8 accepted a syntax-only
-check of a narrow inbound UDP `af-to inet` rule using documentation
-addresses. Viking's Tailscale 1.104.1 supports a daemon configuration
-with `staticEndpoints` to advertise the public IPv6 endpoint while PF
-translates it to Viking's IPv4 UDP listener. Verify packet delivery and
-replies in both directions before relying on that design. Confirm
-support for arbitrary endpoints in the Studio's macOS app before
-choosing a direct pilot there.
+### Next test for Viking
+
+After the OpenBSD upgrade, get approval for a time-limited Viking-only
+trial. Keep native IPv6 on the gateway's WAN, the LAN on IPv4, and
+Tailscale on the existing hosts.
+
+1. Re-establish WAN IPv6 and verify the gateway can renew the delegated
+   prefix using a stable DHCPv6 client identity.
+2. Temporarily allow and translate one WAN IPv6 UDP endpoint to
+   Viking's IPv4 Tailscale listener using PF `af-to inet`. OpenBSD 7.8
+   accepted the rule in a syntax-only check with documentation
+   addresses. Viking's Tailscale 1.104.1 supports advertising the
+   endpoint via `staticEndpoints`.
+3. Capture packets in both directions on the WAN and LAN. From the Air
+   on Telstra 5G, run `tailscale ping --c=20 100.118.207.69` and
+   look for `via [IPv6]:port`. After the test, restore the pre-trial
+   gateway and Viking configuration and verify fresh LAN SSH access.
+
+Confirm support for arbitrary endpoints in the Studio's macOS app
+before planning a direct trial there.
 
 A second candidate is a Tailscale Peer Relay on Viking with a translated
 public IPv6 UDP endpoint and a LAN IPv4 endpoint. Test that both the
