@@ -46,6 +46,11 @@ Studio-to-Air pings used Sydney DERP. PF counters showed the trial rule
 was handling Studio UDP traffic. The trial was rolled back and a fresh
 LAN SSH login verified the WAN SSH closure was still active.
 
+Viking also uses the OpenBSD gateway on the same LAN. Its baseline
+`tailscale netcheck` showed working outbound UDP, no native IPv6, and
+`MappingVariesByDestIP: true`. Measure the Air-to-Viking and
+Air-to-Studio paths separately in any IPv6 pilot.
+
 The Mac Studio uses IPv4 through PF and ISP CGNAT. To isolate the two NAT
 layers, capture IPv4 STUN requests on the gateway's LAN and WAN interfaces
 in two terminals. Get the Studio's current Ethernet IPv4 address with
