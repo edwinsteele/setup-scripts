@@ -37,8 +37,14 @@ each of five sockets received one to four public mappings, with 90–93
 servers agreeing on the same mapping. Two of three `tailscale netcheck`
 runs still reported `MappingVariesByDestIP: true`. After rollback the
 baseline mapping behavior returned, and a fresh LAN SSH session verified
-the post-closure rules. Test the Air-to-Studio connection from 5G during
-another trial before making the rule permanent.
+the post-closure rules.
+
+In the MacBook Air 5G trial, all 20 Air-to-Studio baseline pings used
+Sydney DERP, with a median round trip of 54 ms. With the temporary rule
+active, the Air still reached the Studio only via DERP, and all 15
+Studio-to-Air pings used Sydney DERP. PF counters showed the trial rule
+was handling Studio UDP traffic. The trial was rolled back and a fresh
+LAN SSH login verified the WAN SSH closure was still active.
 
 The Mac Studio uses IPv4 through PF and ISP CGNAT. To isolate the two NAT
 layers, capture IPv4 STUN requests on the gateway's LAN and WAN interfaces
