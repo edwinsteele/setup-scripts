@@ -15,6 +15,10 @@ After a reload, inspect `doas pfctl -sr`, confirm the absence of a WAN SSH
 allow rule, and verify a fresh LAN SSH login. Keep the working admin session
 open through the checks. A rule reload can leave existing states active.
 
+The WAN SSH closure was deployed over the LAN on 2 December 2026. A
+fresh LAN SSH login succeeded and the active rules showed the WAN SSH
+allow rule had been removed.
+
 ## Diagnosing relayed connections
 
 On 2 December 2026, two Mac Studio tests reported
@@ -22,8 +26,19 @@ On 2 December 2026, two Mac Studio tests reported
 assigning different WAN source ports to requests from each Studio UDP
 socket. In a separate test from the gateway's WAN address, each of two UDP
 sockets had one consistent public IP and port across six STUN destinations.
-The ISP translated the ports, and its mappings were consistent across those
-destinations. Test Studio-only `static-port` NAT first.
+The ISP translated the ports consistently across that sample of
+destinations.
+
+Later that day, a trial scoped to IPv4 UDP from the Studio's reserved
+LAN address preserved both source ports across all 68 destinations
+matched in each LAN and WAN capture. With 93 STUN servers, each baseline
+socket received 77–79 distinct public mappings. With `static-port`,
+each of five sockets received one to four public mappings, with 90–93
+servers agreeing on the same mapping. Two of three `tailscale netcheck`
+runs still reported `MappingVariesByDestIP: true`. After rollback the
+baseline mapping behavior returned, and a fresh LAN SSH session verified
+the post-closure rules. Test the Air-to-Studio connection from 5G during
+another trial before making the rule permanent.
 
 The Mac Studio uses IPv4 through PF and ISP CGNAT. To isolate the two NAT
 layers, capture IPv4 STUN requests on the gateway's LAN and WAN interfaces
