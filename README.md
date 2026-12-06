@@ -48,8 +48,10 @@ OpenBSD plays only some roles do (see `ansible/site.yml`).
 
 The `esteele_acct` role reads the controller's public key from
 `/Users/esteele/.ssh/`. Host vars select the Voyager public key for Gemini,
-gateway, and Viking via `esteele_authorized_key_filename`. The role adds the
-selected key without removing other entries from `authorized_keys`.
+gateway, and Viking via `esteele_authorized_key_filename`. Set this variable
+for every host that runs the role. The role fails before account setup when the
+filename is missing or blank and adds the selected key alongside existing
+entries in `authorized_keys`.
 For OpenBSD hosts, set `root_authorized_key_filename` in host vars to the
 controller's public key for direct root access. Gemini's autoinstall file also
 contains Gemini's root public key for the first login.
