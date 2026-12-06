@@ -18,11 +18,10 @@
   - Restart sshd
 
 # Also takes care of .ssh directory setup
-# This is the same key in the autoinstall
 - name: setup authorised key for root
   ansible.posix.authorized_key:
     user: root
-    key: "{{ lookup('file', '/Users/esteele/.ssh/id_external_facing_root_ed25519.downloaded-from-1password.pub') }}"
+    key: "{{ lookup('ansible.builtin.file', '/Users/esteele/.ssh/' ~ root_authorized_key_filename) }}"
 
 - name: setup root password
   ansible.builtin.lineinfile:

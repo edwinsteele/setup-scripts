@@ -5,6 +5,7 @@
 common_hostname: gateway
 common_domain: home.wordspeak.org
 esteele_authorized_key_filename: id_ed25519_gateway.pub
+root_authorized_key_filename: id_ed25519_gateway_root.pub
 interface_definitions:
   - "hostname.igc0"
   - "hostname.igc1"
