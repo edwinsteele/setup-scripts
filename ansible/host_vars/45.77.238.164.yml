@@ -1,3 +1,4 @@
 ---
+esteele_authorized_key_filename: id_ed25519_gemini.pub
 interface_definitions:
     - "hostname.vio0"

@@ -4,6 +4,7 @@
 #  this repo and inventory.yml already refer to the box.
 common_hostname: gateway
 common_domain: home.wordspeak.org
+esteele_authorized_key_filename: id_ed25519_gateway.pub
 interface_definitions:
   - "hostname.igc0"
   - "hostname.igc1"

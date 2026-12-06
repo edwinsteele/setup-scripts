@@ -15,9 +15,3 @@
     append: true
     shell: /bin/bash
     password_lock: true
-
-# Also takes care of .ssh directory setup
-- name: setup authorised key esteele
-  ansible.posix.authorized_key:
-    user: esteele
-    key: "{{ lookup('file', '/Users/esteele/.ssh/id_external_facing_ed25519.downloaded-from-1password.pub') }}"

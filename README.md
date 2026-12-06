@@ -46,6 +46,11 @@ OpenBSD plays only some roles do (see `ansible/site.yml`).
 > OpenBSD hosts don't have a python interpreter until the `common` play
 > installs one, so ansible connectivity can't be tested before that runs.
 
+The `esteele_acct` role reads the controller's public key from
+`/Users/esteele/.ssh/`. Host vars select the Voyager public key for Gemini,
+gateway, and Viking via `esteele_authorized_key_filename`. The role adds the
+selected key without removing other entries from `authorized_keys`.
+
 ## After provisioning
 
 See [docs/webserver-post-provision.md](docs/webserver-post-provision.md)

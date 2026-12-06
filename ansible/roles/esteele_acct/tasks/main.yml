@@ -1,3 +1,9 @@
 ---
 - name: Include OS-family-specific tasks
   ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] }}.yml"
+
+# Add this key alongside any existing access, including recovery keys.
+- name: Install esteele's authorized SSH key
+  ansible.posix.authorized_key:
+    user: esteele
+    key: "{{ lookup('ansible.builtin.file', '/Users/esteele/.ssh/' ~ esteele_authorized_key_filename) }}"
