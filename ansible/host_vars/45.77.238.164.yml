@@ -1,5 +1,7 @@
 ---
 esteele_authorized_key_filename: id_ed25519_gemini.pub
 root_authorized_key_filename: id_ed25519_gemini_root.pub
+common_hostname: gemini
+common_domain: wordspeak.org
 interface_definitions:
     - "hostname.vio0"

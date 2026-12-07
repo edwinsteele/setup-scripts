@@ -38,6 +38,12 @@ ansible-playbook -u root -i inventory.yml site.yml --limit <limit-criteria>
 `<limit-criteria>` can be an IP (`192.168.56.101`), a group (`webservers`),
 or a combination (`webservers:&192.168.56.101`).
 
+After an OpenBSD release upgrade, move every inventory entry for the host to
+the group for its new release before running the playbook. Those groups select
+the Python package and interpreter needed by bootstrap. For gateway, move both
+the IP and DNS-name entries together; leave them in their current group until
+the upgrade is complete.
+
 To apply a single role to a host that's already provisioned, add
 `--tags <role>` (e.g. `--tags fuel_signal --limit viking.home.wordspeak.org`).
 Every role in the `rocky_9` plays has a tag matching its name; on the
