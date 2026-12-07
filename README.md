@@ -44,6 +44,15 @@ the Python package and interpreter needed by bootstrap. For gateway, move both
 the IP and DNS-name entries together; leave them in their current group until
 the upgrade is complete.
 
+Gemini's 7.8 to 8.0 upgrade went through 7.9 first, using `sysupgrade`
+and completing `sysmerge` and `pkg_add -u` at each release. SSH was unavailable
+for several minutes during installation. After the final upgrade, `syspatch`
+required another reboot. The 8.0 `sysmerge` SSH configuration prompt needed
+review to preserve the existing password and root-login restrictions.
+The full playbook succeeded on Gemini, but the gateway-specific firewall roles
+have not yet been validated on 8.0. Consult both OpenBSD upgrade guides and
+check backups and console access before upgrading a remote host.
+
 To apply a single role to a host that's already provisioned, add
 `--tags <role>` (e.g. `--tags fuel_signal --limit viking.home.wordspeak.org`).
 Every role in the `rocky_9` plays has a tag matching its name; on the
