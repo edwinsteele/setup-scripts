@@ -3,9 +3,11 @@ all:
   children:
     openbsd_78:
       hosts:
-        45.77.238.164: {}
         192.168.20.254: {}
         gateway.wordspeak.org: {}
+    openbsd_80:
+      hosts:
+        45.77.238.164: {}
     firewalls:
       hosts:
         192.168.20.254: {}
