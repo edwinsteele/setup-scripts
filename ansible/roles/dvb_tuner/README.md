@@ -162,6 +162,25 @@ this host.
 **7. Re-run this ansible role** (or just `modprobe` the modules listed in
 `defaults/main.yml` directly) to load them and persist across reboots.
 
+## Building before a kernel update
+
+On 8 December 2026, Viking's existing patched source in
+`~/dvb-eyetv-build-src` built all six modules against Rocky 9.9 kernel
+`5.14.0-741.29.1.el9_9.x86_64` while Viking was still running Rocky 9.8.
+Check the exact `kernel` and `kernel-devel` versions offered by Viking's
+repositories before repeating this procedure.
+
+Download the matching Rocky `kernel-devel` RPM, verify it with
+`rpm --checksig`, then unpack it with `rpm2cpio | cpio -idm` in a
+scratch directory. Copy the patched C and header files, `Makefile` and
+`media/` into a separate clean build directory. From that directory,
+use `make -C "$headers" M="$PWD" modules`, where `headers` points to
+the extracted `usr/src/kernels/<target-release>`. Check that
+`modinfo -F vermagic` on each output starts with the exact target
+release. Building this way leaves the running kernel and installed
+modules alone. After the update, check both tuners and make a short
+Tvheadend recording to verify the new modules work on the hardware.
+
 ## Verifying it worked
 
 ```
