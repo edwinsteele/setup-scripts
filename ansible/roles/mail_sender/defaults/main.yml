@@ -3,7 +3,7 @@ mail_sender_root_forward: "edwin@wordspeak.org"
 
 # Rocky/RedHat branch only: postfix relays outbound through Fastmail rather
 # than delivering directly (same provider the OpenBSD hosts relay through,
-# see files/smtpd_conf_7.8). Reuses that same credential file rather than
+# see files/smtpd_conf_8.0). Reuses that same credential file rather than
 # duplicating it into a second private-vars file - tasks/RedHat.yml parses
 # the "fastmail" label's "user:pass" value out of it directly. See the
 # README.

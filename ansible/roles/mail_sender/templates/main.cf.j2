@@ -2,7 +2,7 @@
 # to the local `sendmail`, but this host never accepts mail from the
 # network and never delivers anything itself - everything relays out
 # through Fastmail. Mirrors the OpenBSD hosts' smtpd relay setup
-# (roles/mail_sender/files/smtpd_conf_7.8), just via postfix instead of
+# (roles/mail_sender/files/smtpd_conf_8.0), just via postfix instead of
 # opensmtpd since that's what Rocky ships.
 # Built from common_hostname/common_domain rather than ansible_facts['fqdn']
 # - that fact is derived from /etc/hosts itself, so once it goes stale
