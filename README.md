@@ -49,9 +49,11 @@ and completing `sysmerge` and `pkg_add -u` at each release. SSH was unavailable
 for several minutes during installation. After the final upgrade, `syspatch`
 required another reboot. The 8.0 `sysmerge` SSH configuration prompt needed
 review to preserve the existing password and root-login restrictions.
-The full playbook succeeded on Gemini, but the gateway-specific firewall roles
-have not yet been validated on 8.0. Consult both OpenBSD upgrade guides and
-check backups and console access before upgrading a remote host.
+Gateway followed the same upgrade path on 8 December 2026. Its full playbook,
+including firewall and UPS roles, succeeded on 8.0 without changes; DHCP, DNS,
+PF, forwarding and internet connectivity were checked afterwards. Consult both
+OpenBSD upgrade guides and check backups and console access before upgrading a
+remote host.
 
 To apply a single role to a host that's already provisioned, add
 `--tags <role>` (e.g. `--tags fuel_signal --limit viking.home.wordspeak.org`).
