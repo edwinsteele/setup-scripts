@@ -11,8 +11,12 @@
 # real time. What's actually reproducible - checking versions match,
 # loading already-built modules, persisting that across reboots - is
 # automated below.
-- name: Query installed kernel-devel version
-  ansible.builtin.command: rpm -q --qf '%{version}-%{release}.%{arch}' kernel-devel
+- name: Query kernel-devel for the running kernel
+  ansible.builtin.command:
+    argv:
+      - rpm
+      - -q
+      - "kernel-devel-{{ ansible_facts['kernel'] }}"
   register: dvb_tuner_kernel_devel_version
   changed_when: false
   failed_when: false
@@ -21,12 +25,12 @@
 - name: Fail if kernel-devel is missing or doesn't match the running kernel
   ansible.builtin.fail:
     msg: >-
-      kernel-devel ({{ dvb_tuner_kernel_devel_version.stdout | default('not installed', true) }})
-      doesn't match the running kernel ({{ ansible_facts['kernel'] }}). Either
+      kernel-devel for the running kernel ({{ ansible_facts['kernel'] }}) is
+      not installed. Either
       `dnf update && reboot` the target and re-apply, or - if the driver was
       never built for this kernel at all - follow the manual build recipe in
       this role's README first.
-  when: dvb_tuner_kernel_devel_version.stdout != ansible_facts['kernel']
+  when: dvb_tuner_kernel_devel_version.rc != 0
 
 - name: Check the driver modules were built for the running kernel
   ansible.builtin.stat:
